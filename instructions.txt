@@ -1,0 +1,6 @@
+I have a Gemini API key, I want to create a RAG application with gemini-embedding-001 as embedding model and Gemini3 as LLM model.
+Use fast api and for UI use streamlit.
+Use locally stored chromadb for vector database.
+pdf, word file supported.
+Since this is a project for my learning, I want detailed explanation of each step.
+Keep it modular, so this application can be used as a tool for a agent.

@@ -1,0 +1,43 @@
+# Keep your actual API key secret!
+# Do not commit this file to version control
+.env
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ChromaDB storage
+chroma_db/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+temp/
+tmp/
+
+# Logs
+*.log
+
+# Distribution
+build/
+dist/
+*.egg-info/
