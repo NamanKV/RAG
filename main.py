@@ -46,7 +46,8 @@ def main():
     # Initialize RAG engine
     print("\nInitializing RAG Engine...")
     engine = RAGEngine(
-        api_key=settings.GEMINI_API_KEY,
+        api_key=settings.AZURE_OPENAI_API_KEY,
+        endpoint=settings.AZURE_OPENAI_ENDPOINT,
         chroma_db_path=settings.CHROMA_DB_PATH,
         embedding_model=settings.EMBEDDING_MODEL,
         llm_model=settings.LLM_MODEL

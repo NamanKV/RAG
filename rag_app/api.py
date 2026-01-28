@@ -112,7 +112,7 @@ class StatsResponse(BaseModel):
 # Initialize FastAPI app
 app = FastAPI(
     title="RAG Application API",
-    description="REST API for Retrieval Augmented Generation with Gemini",
+    description="REST API for Retrieval Augmented Generation with Azure OpenAI",
     version="1.0.0",
     docs_url="/docs",  # Swagger UI
     redoc_url="/redoc"  # ReDoc alternative
@@ -132,7 +132,8 @@ app.add_middleware(
 # Initialize RAG engine
 # This is created once when the server starts and reused for all requests
 rag_engine = RAGEngine(
-    api_key=settings.GEMINI_API_KEY,
+    api_key=settings.AZURE_OPENAI_API_KEY,
+    endpoint=settings.AZURE_OPENAI_ENDPOINT,
     chroma_db_path=settings.CHROMA_DB_PATH,
     embedding_model=settings.EMBEDDING_MODEL,
     llm_model=settings.LLM_MODEL,

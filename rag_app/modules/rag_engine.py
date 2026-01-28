@@ -31,7 +31,7 @@ Key Components:
 - DocumentLoader: Loads and chunks documents
 - EmbeddingGenerator: Converts text to vectors
 - VectorStore: Stores and retrieves embeddings
-- Gemini LLM: Generates answers based on context
+- Azure OpenAI: Generates answers based on context
 
 How it works:
 -------------
@@ -41,7 +41,7 @@ This module ties everything together:
 3. Handles the complete workflow automatically
 """
 
-import google.generativeai as genai
+from openai import AzureOpenAI
 from typing import List, Dict, Optional, Tuple
 from .document_loader import DocumentLoader
 from .embeddings import EmbeddingGenerator
@@ -60,9 +60,10 @@ class RAGEngine:
     def __init__(
         self,
         api_key: str,
+        endpoint: str,
         chroma_db_path: str,
-        embedding_model: str = "models/embedding-001",
-        llm_model: str = "gemini-1.5-flash",
+        embedding_model: str = "text-embedding-ada-002",
+        llm_model: str = "gpt-4o",
         collection_name: str = "documents",
         timeout: int = 180
     ):
@@ -70,21 +71,27 @@ class RAGEngine:
         Initialize the RAG engine with all required components.
         
         Args:
-            api_key: Google Gemini API key
+            api_key: Azure OpenAI API key
+            endpoint: Azure OpenAI endpoint URL
             chroma_db_path: Path to ChromaDB storage
-            embedding_model: Name of embedding model
-            llm_model: Name of LLM for generation
+            embedding_model: Name of embedding model deployment
+            llm_model: Name of LLM deployment
             collection_name: ChromaDB collection name
             timeout: Timeout in seconds for API calls (default: 180)
         """
         # Initialize all components
         self.document_loader = DocumentLoader(chunk_size=1000, chunk_overlap=200)
-        self.embedding_generator = EmbeddingGenerator(api_key, embedding_model, timeout=timeout)
+        self.embedding_generator = EmbeddingGenerator(api_key, endpoint, embedding_model, timeout=timeout)
         self.vector_store = VectorStore(chroma_db_path, collection_name)
         
-        # Configure Gemini for LLM generation
-        genai.configure(api_key=api_key)
-        self.llm_model = genai.GenerativeModel(llm_model)
+        # Configure Azure OpenAI for LLM generation
+        self.llm_client = AzureOpenAI(
+            api_key=api_key,
+            api_version="2024-02-01",
+            azure_endpoint=endpoint,
+            timeout=timeout
+        )
+        self.llm_model = llm_model
         
         print("RAG Engine initialized successfully")
         print(f"- Embedding Model: {embedding_model}")
@@ -125,10 +132,7 @@ class RAGEngine:
             # Step 2: Generate embeddings
             print("\n[Step 2/3] Generating embeddings...")
             texts = [chunk.text for chunk in chunks]
-            embeddings = self.embedding_generator.generate_embeddings_batch(
-                texts,
-                task_type="retrieval_document"
-            )
+            embeddings = self.embedding_generator.generate_embeddings_batch(texts)
             print(f"✓ Generated {len(embeddings)} embeddings")
             
             # Step 3: Store in vector database
@@ -268,10 +272,18 @@ Instructions:
 
 Answer:"""
         
-        # Generate response using Gemini
-        response = self.llm_model.generate_content(prompt)
+        # Generate response using Azure OpenAI
+        response = self.llm_client.chat.completions.create(
+            model=self.llm_model,
+            messages=[
+                {"role": "system", "content": "You are a helpful assistant that answers questions based on provided context."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7,
+            max_tokens=1000
+        )
         
-        return response.text
+        return response.choices[0].message.content
     
     def get_collection_stats(self) -> Dict[str, any]:
         """

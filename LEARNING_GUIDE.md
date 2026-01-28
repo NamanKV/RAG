@@ -42,8 +42,8 @@ This document provides detailed explanations of every component in the RAG appli
     └─────────┘    └───────────┘    └─────────┘
          │                │                │
     ┌────▼────┐    ┌─────▼─────┐    ┌────▼────┐
-    │PDF/DOCX │    │  Gemini   │    │ChromaDB │
-    │  Files  │    │    API    │    │ (Local) │
+    │PDF/DOCX │    │  Azure    │    │ChromaDB │
+    │  Files  │    │  OpenAI   │    │ (Local) │
     └─────────┘    └───────────┘    └─────────┘
 ```
 
@@ -71,7 +71,7 @@ This document provides detailed explanations of every component in the RAG appli
 Text converted to numerical vectors that capture semantic meaning.
 
 ```python
-"car" → [0.12, -0.34, 0.56, ..., 0.23]  # 768 numbers
+"car" → [0.12, -0.34, 0.56, ..., 0.23]  # 1536 numbers
 "automobile" → [0.11, -0.35, 0.57, ..., 0.22]  # Very similar!
 "pizza" → [0.89, 0.12, -0.76, ..., -0.45]  # Very different!
 ```
@@ -82,9 +82,9 @@ Text converted to numerical vectors that capture semantic meaning.
 - Can compare any two texts numerically
 
 **How it works:**
-1. Send text to Gemini API
+1. Send text to Azure OpenAI API
 2. Neural network processes text
-3. Returns 768-dimensional vector
+3. Returns 1536-dimensional vector (text-embedding-ada-002)
 4. Store vector for later comparison
 
 ### 3. Vector Databases
@@ -157,29 +157,32 @@ for chunk in chunks:
 
 ### 2. Embeddings Generator (`modules/embeddings.py`)
 
-**Purpose**: Convert text to numerical vectors using Gemini.
+**Purpose**: Convert text to numerical vectors using Azure OpenAI.
 
 **Key Classes:**
 - `EmbeddingGenerator`: Manages embedding generation
 
 **Process:**
 ```python
-1. Configure Gemini API
+1. Configure Azure OpenAI API
 2. Send text to API
-3. Receive 768-dimensional vector
+3. Receive 1536-dimensional vector
 4. Return embedding
 ```
 
-**Task Types:**
-- `retrieval_document`: For documents to be stored
-- `retrieval_query`: For search queries
-- Different optimizations for each
+**Model:**
+- `text-embedding-ada-002`: High-quality embeddings model
+- Optimized for semantic search and retrieval tasks
 
 **Example:**
 ```python
-generator = EmbeddingGenerator(api_key="...")
+generator = EmbeddingGenerator(
+    api_key="...",
+    endpoint="https://your-resource.openai.azure.com/",
+    model_name="text-embedding-ada-002"
+)
 embedding = generator.generate_embedding("Hello world")
-print(len(embedding))  # 768
+print(len(embedding))  # 1536
 ```
 
 **Rate Limiting:**
@@ -231,7 +234,7 @@ results = store.query(query_embedding, n_results=5)
 - DocumentLoader
 - EmbeddingGenerator
 - VectorStore
-- Gemini LLM
+- Azure OpenAI LLM (gpt-4o)
 
 **Two Main Operations:**
 
@@ -253,7 +256,13 @@ results = store.query(query_embedding, n_results=5)
 
 **Example:**
 ```python
-engine = RAGEngine(api_key="...", chroma_db_path="./chroma_db")
+engine = RAGEngine(
+    api_key="...",
+    endpoint="https://your-resource.openai.azure.com/",
+    chroma_db_path="./chroma_db",
+    llm_model="gpt-4o",
+    embedding_model="text-embedding-ada-002"
+)
 engine.index_document("document.pdf")
 result = engine.query("What is the main topic?")
 print(result["answer"])
@@ -367,7 +376,7 @@ RAG Engine.query()
       │
       ├─► Construct prompt with context
       │
-      └─► Gemini LLM: Generate answer
+      └─► Azure OpenAI (gpt-4o): Generate answer
             │
             ▼
       Return answer + sources
@@ -495,7 +504,8 @@ if "messages" not in st.session_state:
 from rag_app.modules.rag_engine import RAGEngine
 
 engine = RAGEngine(
-    api_key="your_key",
+    api_key="your_azure_openai_key",
+    endpoint="https://your-resource.openai.azure.com/",
     chroma_db_path="./chroma_db"
 )
 
@@ -606,7 +616,7 @@ class RAGTool:
 **Solution:**
 - Increase delay between requests
 - Use smaller batches
-- Check Gemini API quotas
+- Check Azure OpenAI API quotas and limits
 
 ---
 
@@ -629,7 +639,8 @@ Possible improvements:
 ## Additional Resources
 
 ### Documentation
-- [Google Gemini API Docs](https://ai.google.dev/)
+- [Azure OpenAI Documentation](https://learn.microsoft.com/en-us/azure/ai-services/openai/)
+- [OpenAI API Reference](https://platform.openai.com/docs/api-reference)
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [Streamlit Documentation](https://docs.streamlit.io/)
 - [ChromaDB Documentation](https://docs.trychroma.com/)

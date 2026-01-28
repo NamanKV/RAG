@@ -34,17 +34,21 @@ class Settings(BaseSettings):
     Application settings loaded from environment variables.
     
     Attributes:
-        GEMINI_API_KEY: API key for Google's Gemini models
+        AZURE_OPENAI_API_KEY: API key for Azure OpenAI
+        AZURE_OPENAI_ENDPOINT: Azure OpenAI endpoint URL
+        AZURE_OPENAI_DEPLOYMENT_NAME: Azure OpenAI deployment name
         CHROMA_DB_PATH: Path where ChromaDB will store vector embeddings
         FASTAPI_HOST: Host address for FastAPI server
         FASTAPI_PORT: Port number for FastAPI server
         STREAMLIT_PORT: Port number for Streamlit UI
-        EMBEDDING_MODEL: Name of the Gemini embedding model
-        LLM_MODEL: Name of the Gemini LLM model
+        EMBEDDING_MODEL: Name of the embedding model
+        LLM_MODEL: Name of the LLM model
     """
     
-    # Gemini API Configuration
-    GEMINI_API_KEY: str
+    # Azure OpenAI Configuration
+    AZURE_OPENAI_API_KEY: str
+    AZURE_OPENAI_ENDPOINT: str
+    AZURE_OPENAI_DEPLOYMENT_NAME: str
     
     # Vector Database Configuration
     CHROMA_DB_PATH: str = "./chroma_db"
@@ -55,8 +59,8 @@ class Settings(BaseSettings):
     STREAMLIT_PORT: int = 8501
     
     # Model Configuration
-    EMBEDDING_MODEL: str = "models/embedding-001"
-    LLM_MODEL: str = "gemini-1.5-flash"  # Using Gemini 1.5 Flash (Gemini3 latest)
+    EMBEDDING_MODEL: str = "text-embedding-ada-002"
+    LLM_MODEL: str = "gpt-4o"
     
     # API Timeout Configuration (in seconds)
     API_TIMEOUT: int = 180  # Increased timeout for embedding generation

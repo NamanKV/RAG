@@ -4,8 +4,8 @@
 # Core Dependencies
 # -----------------
 
-# Google Generative AI - for Gemini API access (embeddings and LLM)
-google-generativeai>=0.3.0
+# Azure OpenAI - for Azure OpenAI API access (embeddings and LLM)
+openai>=1.0.0
 
 # FastAPI - web framework for REST API
 fastapi>=0.104.0
